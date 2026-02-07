@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>Application_Receipt_A4</title>
+    <style>
+        @page { size: A4; margin: 0; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact; }
+        body { background-color: #525659; margin: 0; padding: 20px; font-family: sans-serif; }
+        
+        /* A4 Container */
+        .a4-page { 
+            width: 210mm; 
+            min-height: 297mm; 
+            padding: 15mm; 
+            margin: 0 auto; 
+            background: white; 
+            position: relative; 
+            border: 1px solid #ccc; 
+        }
+
+        .watermark { 
+            position: absolute; top: 50%; left: 50%; 
+            transform: translate(-50%,-50%) rotate(-30deg); 
+            font-size: 70px; color: rgba(16,185,129,0.05); 
+            font-weight: 800; white-space: nowrap; pointer-events: none; 
+        }
+
+        .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 25px; }
+        
+        .top-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+        
+        .app-box { border: 1px solid #000; padding: 10px; font-weight: bold; background: #f9fafb; width: 60%; }
+        
+        /* Photo Box */
+        .photo-box { width: 35mm; height: 45mm; border: 1px solid #000; text-align: center; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .table { width: 100%; border-collapse: collapse; margin-top: 10px; position: relative; z-index: 1; }
+        .table td { border: 1px solid #444; padding: 10px; font-size: 14px; }
+        .label { background: #f2f2f2; font-weight: 600; width: 35%; }
+
+        .section-head { background: #1e40af; color: white !important; padding: 8px; font-weight: 700; margin-top: 20px; text-transform: uppercase; }
+
+        /* Signature Box */
+        .sign-area { 
+            margin-top: 40px; 
+            float: right; 
+            text-align: center; 
+            width: 150px; 
+        }
+        .sign-box { 
+            height: 50px; 
+            border-bottom: 1px solid #000; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .sign-box img { max-width: 100%; max-height: 100%; }
+
+        .btn-div { text-align: center; margin-bottom: 20px; }
+        .btn { padding: 15px 30px; background: #1e40af; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+        @media print { 
+            .btn-div { display: none; } 
+            body { background: none; padding: 0; } 
+            .a4-page { border: none; margin: 0; box-shadow: none; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="btn-div">
+        <button onclick="window.print()" class="btn">PDF Save / Print Form</button>
+    </div>
+
+    <div class="a4-page">
+        <div class="watermark">PAYMENT SUCCESSFUL</div>
+
+        <div class="header">
+            <h2 style="margin:0;">MP SCHOOL PEON RECRUITMENT - 2026</h2>
+            <p style="margin:5px 0; font-weight:bold;">Education Department, Government of MP (Outsource)</p>
+        </div>
+
+        <div class="top-row">
+            <div class="app-box">
+                App No: <span id="p-appno" style="color:red;"></span><br>
+                <span style="font-size:12px; font-weight:normal;">Submission Date: <span id="p-date"></span></span><br>
+                <span style="font-size:12px; font-weight:normal;">UTR No: <span id="p-utr"></span></span>
+            </div>
+            <div class="photo-box">
+                <img id="res-img" src="" alt="Photo">
+            </div>
+        </div>
+
+        <div class="section-head">Candidate Information</div>
+        <table class="table">
+            <tr><td class="label">Candidate Name</td><td id="p-name"></td></tr>
+            <tr><td class="label">Father's Name</td><td id="p-fname"></td></tr>
+            <tr><td class="label">Mother's Name</td><td id="p-mname"></td></tr>
+            <tr><td class="label">Category</td><td id="p-cat"></td></tr>
+            <tr><td class="label">Date of Birth</td><td id="p-dob"></td></tr>
+            <tr><td class="label">Mobile Number</td><td id="p-mob"></td></tr>
+            <tr><td class="label">Aadhar Number</td><td id="p-aadhar"></td></tr>
+            <tr><td class="label">Qualification</td><td id="p-qual"></td></tr>
+            <tr><td class="label">Full Address</td><td id="p-addr"></td></tr>
+        </table>
+
+        <div class="section-head">Payment Verification</div>
+        <div style="border:1px solid #10b981; padding:10px; margin-top:10px; background:#f0fdf4 !important; font-weight:bold;">
+            Status: PAID & VERIFIED | Gateway: UPI_OBP_AUTO
+        </div>
+
+        <div class="sign-area">
+            <div class="sign-box">
+                <img id="res-sign" src="" alt="Sign">
+            </div>
+            <p style="font-size:12px; font-weight:bold;">Candidate Signature</p>
+        </div>
+
+        <div style="clear:both;"></div>
+        <p style="text-align:center; font-size:10px; color:#666; margin-top:50px;">
+            * This is a computer-generated receipt. No physical signature required. *
+        </p>
+    </div>
+
+    <script>
+        const p = new URLSearchParams(window.location.search);
+        
+        // Text Data
+        document.getElementById('p-name').innerText = p.get('student_name') || '--';
+        document.getElementById('p-fname').innerText = p.get('father_name') || '--';
+        document.getElementById('p-mname').innerText = p.get('mother_name') || '--';
+        document.getElementById('p-cat').innerText = p.get('category') || '--';
+        document.getElementById('p-dob').innerText = p.get('dob') || '--';
+        document.getElementById('p-mob').innerText = p.get('mobile') ||

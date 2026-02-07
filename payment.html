@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Gateway - MP Peon Bharti</title>
+    <style>
+        body { font-family: sans-serif; background: #f1f5f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 10px; text-align: center; width: 400px; border-top: 8px solid #1e40af; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .fee { font-size: 32px; font-weight: bold; margin: 20px 0; color: #1e2937; }
+        .qr-box { background: #f8fafc; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 20px; }
+        .qr-img { width: 220px; border: 1px solid #ddd; padding: 10px; }
+        input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; font-size: 15px; }
+        .btn { width: 100%; background: #10b981; color: white; padding: 15px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px; }
+        
+        .warning-msg { 
+            background: #fff5f5; 
+            color: #c53030; 
+            padding: 12px; 
+            border-radius: 5px; 
+            font-size: 13px; 
+            border: 1px solid #feb2b2; 
+            margin-top: 15px;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3 style="margin:0;">Exam Fee Payment</h3>
+        <p style="color:#666;">Category: <b id="d-cat">--</b></p>
+        
+        <div class="fee">₹<span id="d-amt">0</span></div>
+        
+        <div class="qr-box">
+            <img id="qrc" class="qr-img" src="">
+            <p style="font-size:12px; margin-top:10px; color:#4a5568;">Receiver: <b>MP RECRUITMENT SERVICES</b></p>
+        </div>
+
+        <form action="success.html" method="GET" id="payForm">
+            <input type="hidden" name="student_name" id="h-name">
+            <input type="hidden" name="father_name" id="h-fname">
+            <input type="hidden" name="mother_name" id="h-mname">
+            <input type="hidden" name="category" id="h-cat">
+            <input type="hidden" name="dob" id="h-dob">
+            <input type="hidden" name="mobile" id="h-mob">
+            <input type="hidden" name="aadhar" id="h-aadhar">
+            <input type="hidden" name="qualification" id="h-qual">
+            <input type="hidden" name="address" id="h-addr">
+            
+            <label style="display:block; text-align:left; font-size:12px; font-weight:bold; margin-bottom:5px;">Enter 12 Digit UTR / Transaction ID</label>
+            <input type="text" name="utr" maxlength="12" placeholder="Ex: 3214XXXXXXXX" required>
+            
+            <button type="submit" class="btn">CONFIRM PAYMENT</button>
+        </form>
+
+        <div class="warning-msg">
+            ⚠️ कृपया ध्यान दें: केवल सही UTR नंबर ही भरें। गलत नंबर भरने पर आपका आवेदन निरस्त (Reject) कर दिया जाएगा।
+        </div>
+    </div>
+
+    <script>
+        const p = new URLSearchParams(window.location.search);
+        const cat = p.get('category') || 'General';
+        const amt = (cat === 'SC' || cat === 'ST') ? 350 : 500;
+        
+        document.getElementById('d-cat').innerText = cat;
+        document.getElementById('d-amt').innerText = amt;
+        
+        // --- UPDATED QR CODE LOGIC ---
+        // pa= apni UPI ID yahan dalein
+        // pn= MP_RECRUITMENT_SERVICES (Display Name)
+        const upiID = "yourname@upi"; // <--- Yahan apni UPI ID badlein
+        const bizName = "MP_RECRUITMENT_SERVICES";
+        
+        document.getElementById('qrc').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${upiID}&pn=${bizName}&am=${amt}&cu=INR`;
+
+        const map = {
+            'student_name':'h-name', 'father_name':'h-fname', 'mother_name':'h-mname',
+            'category':'h-cat', 'dob':'h-dob', 'mobile':'h-mob',
+            'aadhar':'h-aadhar', 'qualification':'h-qual', 'address':'h-addr'
+        };
+        for(let key in map) { if(p.get(key)) document.getElementById(map[key]).value = p.get(key); }
+    </script>
+</body>
+</html>
